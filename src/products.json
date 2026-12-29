@@ -1,0 +1,507 @@
+[
+ {
+  "id": "palazzo-wide-leg-high-waisted-pants",
+  "img": "00",
+  "name": "Palazzo Wide Leg High Waisted Pants",
+  "price": 2250,
+  "was": null,
+  "sizes": [
+   [
+    "XS",
+    false
+   ],
+   [
+    "S",
+    false
+   ],
+   [
+    "M",
+    false
+   ],
+   [
+    "L",
+    false
+   ]
+  ],
+  "colors": [
+   "Beige",
+   "Black",
+   "Brown"
+  ],
+  "available": false,
+  "cats": [
+   "Pants"
+  ]
+ },
+ {
+  "id": "the-parade-denim-set",
+  "img": "01",
+  "name": "The Parade Denim Set",
+  "price": 4950,
+  "was": null,
+  "sizes": [
+   [
+    "S",
+    true
+   ],
+   [
+    "M",
+    true
+   ],
+   [
+    "L",
+    true
+   ]
+  ],
+  "colors": [],
+  "available": true,
+  "cats": [
+   "Sets"
+  ]
+ },
+ {
+  "id": "navy-suede-trench-coat",
+  "img": "02",
+  "name": "Navy Suede Trench Coat",
+  "price": 4500,
+  "was": null,
+  "sizes": [
+   [
+    "One size",
+    false
+   ]
+  ],
+  "colors": [
+   "Navy"
+  ],
+  "available": false,
+  "cats": [
+   "Coats and jackets"
+  ]
+ },
+ {
+  "id": "brown-light-wool-skirt",
+  "img": "03",
+  "name": "Brown Light Wool Skirt",
+  "price": 2750,
+  "was": null,
+  "sizes": [
+   [
+    "S",
+    true
+   ],
+   [
+    "M",
+    true
+   ],
+   [
+    "L",
+    true
+   ]
+  ],
+  "colors": [
+   "Brown"
+  ],
+  "available": true,
+  "cats": [
+   "Skirts"
+  ]
+ },
+ {
+  "id": "brown-suede-trench-coat",
+  "img": "04",
+  "name": "Brown Suede Trench Coat",
+  "price": 4500,
+  "was": null,
+  "sizes": [
+   [
+    "One size",
+    true
+   ]
+  ],
+  "colors": [
+   "Brown"
+  ],
+  "available": true,
+  "cats": [
+   "Coats and jackets"
+  ]
+ },
+ {
+  "id": "lace-mandarin-collar-vest",
+  "img": "05",
+  "name": "Lace Mandarin Collar Vest",
+  "price": 2750,
+  "was": null,
+  "sizes": [
+   [
+    "S",
+    true
+   ],
+   [
+    "M",
+    true
+   ],
+   [
+    "L",
+    true
+   ]
+  ],
+  "colors": [
+   "White",
+   "Black"
+  ],
+  "available": true,
+  "cats": [
+   "Tops"
+  ]
+ },
+ {
+  "id": "osaka-jorts",
+  "img": "06",
+  "name": "Osaka Jorts",
+  "price": 1800,
+  "was": null,
+  "sizes": [
+   [
+    "S",
+    true
+   ],
+   [
+    "M",
+    true
+   ],
+   [
+    "L",
+    true
+   ]
+  ],
+  "colors": [],
+  "available": true,
+  "cats": []
+ },
+ {
+  "id": "poplin-shirt-with-lace-back",
+  "img": "07",
+  "name": "Poplin Shirt with Lace Back",
+  "price": 2350,
+  "was": null,
+  "sizes": [
+   [
+    "S",
+    true
+   ],
+   [
+    "M",
+    true
+   ],
+   [
+    "L",
+    true
+   ]
+  ],
+  "colors": [],
+  "available": true,
+  "cats": [
+   "Tops"
+  ]
+ },
+ {
+  "id": "striped-tailored-vest-wide-leg-pants-linen-set",
+  "img": "08",
+  "name": "Striped Tailored Vest & Wide-Leg Pants Linen Set",
+  "price": 3000,
+  "was": 3700,
+  "sizes": [
+   [
+    "S",
+    true
+   ],
+   [
+    "M",
+    true
+   ],
+   [
+    "L",
+    true
+   ]
+  ],
+  "colors": [],
+  "available": true,
+  "cats": [
+   "Tops",
+   "Sets"
+  ]
+ },
+ {
+  "id": "crepe-vest-jorts-set-in-brown-beige",
+  "img": "09",
+  "name": "Crepe Vest & Jorts Set in Brown & Beige",
+  "price": 1800,
+  "was": 2700,
+  "sizes": [
+   [
+    "S",
+    true
+   ],
+   [
+    "M",
+    true
+   ],
+   [
+    "L",
+    true
+   ]
+  ],
+  "colors": [
+   "Brown",
+   "Beige"
+  ],
+  "available": true,
+  "cats": [
+   "Sets"
+  ]
+ },
+ {
+  "id": "beige-set",
+  "img": "10",
+  "name": "Beige Set",
+  "price": 2200,
+  "was": 3700,
+  "sizes": [
+   [
+    "S",
+    true
+   ],
+   [
+    "M",
+    true
+   ],
+   [
+    "L",
+    true
+   ]
+  ],
+  "colors": [],
+  "available": true,
+  "cats": [
+   "Sets"
+  ]
+ },
+ {
+  "id": "brown-set",
+  "img": "11",
+  "name": "Brown Set",
+  "price": 2200,
+  "was": 3700,
+  "sizes": [],
+  "colors": [],
+  "available": true,
+  "cats": [
+   "Sets"
+  ]
+ },
+ {
+  "id": "brown-crepe-blazer",
+  "img": "12",
+  "name": "Brown Crepe Blazer",
+  "price": 1600,
+  "was": null,
+  "sizes": [
+   [
+    "S",
+    true
+   ],
+   [
+    "M",
+    false
+   ],
+   [
+    "L",
+    false
+   ]
+  ],
+  "colors": [
+   "Brown"
+  ],
+  "available": true,
+  "cats": [
+   "Blazers"
+  ]
+ },
+ {
+  "id": "knitwear-turtleneck",
+  "img": "13",
+  "name": "Knitwear Turtleneck",
+  "price": 750,
+  "was": null,
+  "sizes": [
+   [
+    "One size",
+    true
+   ]
+  ],
+  "colors": [
+   "Gray",
+   "Navy",
+   "Black",
+   "Brown"
+  ],
+  "available": true,
+  "cats": [
+   "Knitwear"
+  ]
+ },
+ {
+  "id": "leather-pants",
+  "img": "14",
+  "name": "Leather Pants",
+  "price": 2500,
+  "was": null,
+  "sizes": [
+   [
+    "S",
+    true
+   ],
+   [
+    "M",
+    true
+   ],
+   [
+    "L",
+    true
+   ]
+  ],
+  "colors": [
+   "Brown",
+   "Black"
+  ],
+  "available": true,
+  "cats": [
+   "Pants"
+  ]
+ },
+ {
+  "id": "plaid-wool-skirt",
+  "img": "15",
+  "name": "Plaid Wool Skirt",
+  "price": 2750,
+  "was": null,
+  "sizes": [
+   [
+    "S",
+    false
+   ],
+   [
+    "L",
+    true
+   ]
+  ],
+  "colors": [
+   "Gray"
+  ],
+  "available": true,
+  "cats": [
+   "Skirts"
+  ]
+ },
+ {
+  "id": "black-light-wool-skirt",
+  "img": "16",
+  "name": "Black Light Wool Skirt",
+  "price": 2750,
+  "was": null,
+  "sizes": [
+   [
+    "S",
+    true
+   ],
+   [
+    "M",
+    true
+   ],
+   [
+    "L",
+    true
+   ]
+  ],
+  "colors": [
+   "Black"
+  ],
+  "available": true,
+  "cats": [
+   "Skirts"
+  ]
+ },
+ {
+  "id": "satin-bomber-jacket",
+  "img": "17",
+  "name": "Satin Bomber Jacket",
+  "price": 2300,
+  "was": null,
+  "sizes": [
+   [
+    "One size",
+    true
+   ]
+  ],
+  "colors": [
+   "Brown",
+   "Black"
+  ],
+  "available": true,
+  "cats": [
+   "Coats and jackets"
+  ]
+ },
+ {
+  "id": "satin-bomber-set",
+  "img": "18",
+  "name": "Satin Balloon Pants",
+  "price": 2300,
+  "was": null,
+  "sizes": [
+   [
+    "S",
+    true
+   ],
+   [
+    "M",
+    true
+   ],
+   [
+    "L",
+    true
+   ]
+  ],
+  "colors": [
+   "Brown",
+   "Black"
+  ],
+  "available": true,
+  "cats": [
+   "Pants"
+  ]
+ },
+ {
+  "id": "suede-bomber-jacket-navy",
+  "img": "19",
+  "name": "Suede Bomber Jacket",
+  "price": 3200,
+  "was": null,
+  "sizes": [
+   [
+    "One size",
+    true
+   ]
+  ],
+  "colors": [
+   "Navy",
+   "Brown"
+  ],
+  "available": true,
+  "cats": [
+   "Coats and jackets"
+  ]
+ }
+]
