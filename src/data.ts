@@ -1,5 +1,5 @@
 import raw from './products.json'
-const files = import.meta.glob('./assets/p/*.webp', { eager: true, import: 'default', query: '?inline' }) as Record<string, string>
+const files = import.meta.glob('./assets/p/*.webp', { eager: true, import: 'default' }) as Record<string, string>
 // Short lines rewritten from the store's own descriptions.
 const about: Record<string, string> = {
   '00': 'High-waisted and wide-legged, with panel seams down the front that hold the shape all the way to the floor.',
@@ -42,7 +42,7 @@ export const firstColor = (p: Product) => { const c = [...new Set(p.variants.fil
 export const money = (n: number) => `LE ${n.toLocaleString('en-US')}`
 export const store = 'https://ayra-thelabel.com'
 
-const cast = import.meta.glob('./assets/cast/*.webp', { eager: true, import: 'default', query: '?inline' }) as Record<string, string>
+const cast = import.meta.glob('./assets/cast/*.webp', { eager: true, import: 'default' }) as Record<string, string>
 const at = (n: string) => cast[`./assets/cast/${n}.webp`]
 // Who stands in the line, what she wears from the store, and the colour behind her.
 export type Look = { src: string; back?: string; ax?: number; bg: string; alt: string; wears: [string, string][] }

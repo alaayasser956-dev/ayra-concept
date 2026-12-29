@@ -59,11 +59,11 @@ function LookCard({ l, k, go, turned, onTurn }: { l: Look; k: number; go: (k: nu
 }
 
 function LineUp({ bind }: { bind: (go: (k: number) => void) => void }) {
-  const track = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), hits = useRef<HTMLButtonElement[]>([]), eng = useRef<ReturnType<typeof startLineup>>(null)
+  const track = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), hits = useRef<HTMLButtonElement[]>([]), hero = useRef<HTMLDivElement>(null), eng = useRef<ReturnType<typeof startLineup>>(null)
   const [look, setLook] = useState(-1), [last, setLast] = useState(0), [turned, setTurned] = useState<number>(-1), { count, setOpen } = useBag()
   const go = (k: number) => eng.current?.go(k)
   useEffect(() => {
-    const e = startLineup({ track: track.current!, canvas: canvas.current!, hits: hits.current, cast: looks, onLook: k => { setLook(k); if (k >= 0) setLast(k); else setTurned(t => { if (t >= 0) eng.current?.turn(t, false); return -1 }) } })
+    const e = startLineup({ track: track.current!, hero: hero.current!, canvas: canvas.current!, hits: hits.current, cast: looks, onLook: k => { setLook(k); if (k >= 0) setLast(k); else setTurned(t => { if (t >= 0) eng.current?.turn(t, false); return -1 }) } })
     eng.current = e; bind(e.go); return () => e.stop()
   }, [])
   return (
@@ -81,7 +81,7 @@ function LineUp({ bind }: { bind: (go: (k: number) => void) => void }) {
           <nav aria-label="Main" className="flex gap-5 md:gap-8"><a href="#shop" className="link !no-underline hover:!underline">All pieces</a><a href="#about" className="link !no-underline hover:!underline">About</a></nav>
           {count === 0 && <button type="button" className="link ml-auto !no-underline hover:!underline" onClick={() => setOpen(true)}>Bag</button>}
         </header>
-        <div className="gutter">
+        <div ref={hero} className="gutter">
           <h1 className="big text-[clamp(60px,19.5vw,150px)] md:whitespace-nowrap md:text-[min(11.8vw,19svh)]">Wear what she’s wearing</h1>
           <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-2 md:mt-3"><Sizes label="Your size" /><p className="max-md:hidden">Pick it once, then scroll to meet them one by one.</p></div>
         </div>

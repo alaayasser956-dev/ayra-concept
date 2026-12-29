@@ -74,7 +74,8 @@ export function LeanStrip({ items, speed = 0.55, drift = 26, lean = 60, tileWidt
     const el = root.current!, track = el.querySelector<HTMLElement>('[data-track]')!
     const s = { offset: 0, target: 0, dir: 1, swing: 0, scroll: scrollY, drag: null as null | { x: number; start: number; moved: boolean } }
     const sources = new Map<string, HTMLImageElement>()
-    for (const it of items) { const img = new Image(); img.src = it.src; img.onload = () => { dirty = true }; sources.set(it.src, img) }
+    // Fetch the photos only when the row is getting close, so they never slow down the opening.
+    const near = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; near.disconnect(); for (const it of items) { const img = new Image(); img.onload = () => { dirty = true }; img.src = it.src; sources.set(it.src, img) } }, { rootMargin: '1500px' }); near.observe(el)
     const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true')
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1'
     const drawer = reduced ? null : createDrawer(canvas, sources)
@@ -118,7 +119,7 @@ export function LeanStrip({ items, speed = 0.55, drift = 26, lean = 60, tileWidt
     const focus = (e: FocusEvent) => { const t = tiles.find(q => q.el === e.target); if (t && (e.target as HTMLElement).matches(':focus-visible')) { el.scrollLeft = 0; s.target = t.left - 24; s.offset = s.target } }
     const ro = new ResizeObserver(measure); ro.observe(el); ro.observe(track); measure()
     el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('focusin', focus)
-    return () => { on = false; cancelAnimationFrame(frame); io.disconnect(); ro.disconnect(); drawer?.dispose(); canvas.remove(); el.removeAttribute('data-gl'); el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.removeEventListener('focusin', focus) }
+    return () => { on = false; cancelAnimationFrame(frame); near.disconnect(); io.disconnect(); ro.disconnect(); drawer?.dispose(); canvas.remove(); el.removeAttribute('data-gl'); el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.removeEventListener('focusin', focus) }
   }, [reduced, items, copies, speed, drift, lean, heights[0], heights[1]])
 
   return (
@@ -130,7 +131,7 @@ export function LeanStrip({ items, speed = 0.55, drift = 26, lean = 60, tileWidt
               {items.map(it => (
                 <a key={it.title} href={it.href} data-tile data-src={it.src} draggable={false} tabIndex={c ? -1 : undefined} className="relative block shrink-0" style={{ width: tileWidth, aspectRatio: `1 / ${heights[1]}` }}>
                   <span className="absolute inset-x-0 top-0 block h-(--h,100%) overflow-hidden">
-                    <img src={it.src} alt={c ? '' : it.alt} draggable={false} className="w-full object-cover [[data-gl]_&]:opacity-0" style={{ aspectRatio: `1 / ${heights[1]}` }} />
+                    <img src={it.src} alt={c ? '' : it.alt} draggable={false} loading="lazy" className="w-full object-cover [[data-gl]_&]:opacity-0" style={{ aspectRatio: `1 / ${heights[1]}` }} />
                   </span>
                   <span className="absolute left-0 top-0 translate-y-[calc(var(--h,100%)+10px)] pr-4 text-[15px]">{it.title}</span>
                 </a>
