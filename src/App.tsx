@@ -1,17 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion, useScroll, useTransform, useReducedMotion, type MotionValue } from 'motion/react'
-import { startRibbon } from './ribbon'
-import { by, money, products, store, type Product } from './data'
-import { SlatShutter } from './components/ui/slat-shutter'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { by, firstColor, looks, money, products, shot, store, type Look, type Product } from './data'
+import { startLineup } from './lineup'
+import { BagProvider, SIZES, useBag } from './bag'
 import { LeanStrip, type StripItem } from './components/ui/lean-strip'
 import logo from './assets/logo.webp'
-import letters from './assets/letters.svg'
-import hero from './assets/cut/03_02.webp'
-import denim from './assets/cut/01_02.webp'
-import trench from './assets/cut/04_00.webp'
-import lace from './assets/cut/16_02.webp'
-import morning from './assets/morning.webp'
-import evening from './assets/evening.webp'
 import film from './assets/film.mp4'
 import filmStill from './assets/film.jpg'
 import dButtons from './assets/d/buttons.webp'
@@ -24,185 +16,198 @@ import dSuede from './assets/d/suede.webp'
 import dSheen from './assets/d/sheen.webp'
 import dCoat from './assets/d/coat.webp'
 
-const path = (p: number[][]) => JSON.stringify(p)
-const Out = ({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) => <a href={href} target="_blank" rel="noopener" className={className}>{children}<span className="sr-only"> (opens the Ayra store in a new tab)</span></a>
+const Out = ({ href, className, children }: { href: string; className?: string; children: ReactNode }) => <a href={href} target="_blank" rel="noopener" className={className}>{children}<span className="sr-only"> (opens the Ayra store in a new tab)</span></a>
+const Price = ({ p }: { p: Product }) => <span className="tabular-nums">{money(p.price)}{p.was && <> <s className="whitespace-nowrap opacity-75"><span className="sr-only">was </span>{money(p.was)}</s></>}</span>
+const oneSize = (p: Product) => p.variants.every(v => v.size === 'One size')
+const pick = (p: Product, color: string, size: string) => p.variants.find(v => v.color === color && (v.size === 'One size' || v.size === size))
+const toShop = () => document.getElementById('shop')!.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
 
-function Word({ children, p, at }: { children: string; p: MotionValue<number>; at: [number, number] }) {
-  const opacity = useTransform(p, at, [0.2, 1])
-  return <motion.span style={{ opacity }}>{children} </motion.span>
-}
-function Say({ text }: { text: string }) {
-  const ref = useRef<HTMLParagraphElement>(null), still = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.88', 'end 0.5'] })
-  const words = text.split(' ')
-  return <p ref={ref} className="display max-w-[17em] text-[clamp(30px,3.7vw,58px)] !leading-[1.14]">{still ? text : words.map((w, i) => <Word key={i} p={scrollYProgress} at={[i / words.length, Math.min(1, (i + 4) / words.length)]}>{w}</Word>)}</p>
+function Sizes({ label, sizes = [...SIZES], gone, ask }: { label: string; sizes?: string[]; gone?: (s: string) => boolean; ask?: number }) {
+  const { size, setSize } = useBag()
+  return <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2"><span className="mr-1 font-[560]">{ask && !size ? 'Pick your size first' : label}</span>
+    <span key={ask} className={`flex gap-2 ${ask && !size ? 'ask' : ''}`}>{sizes.map(s => <button key={s} type="button" className="chip" aria-pressed={size === s} data-gone={gone?.(s) || undefined} onClick={() => setSize(s)}>{s}{gone?.(s) && <span className="sr-only"> sold out</span>}</button>)}</span></div>
 }
 
-function Film() {
-  const v = useRef<HTMLVideoElement>(null), still = useReducedMotion(), [on, setOn] = useState(false)
-  const chose = useRef<boolean | null>(null)
-  useEffect(() => {
-    const el = v.current!
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && (chose.current ?? !still)) el.play().catch(() => {}); else el.pause() }, { threshold: .2 })
-    io.observe(el); return () => io.disconnect()
-  }, [still])
+function Add({ p, color, onAsk, img, className = '' }: { p: Product; color: string; onAsk: () => void; img?: () => Element | null; className?: string }) {
+  const { size, add } = useBag(), [done, setDone] = useState(false), t = useRef(0)
+  const v = pick(p, color, size), any = p.variants.some(x => x.color === color && x.ok), need = !v && !size && !oneSize(p)
+  if (!any) return <button type="button" className={'btn ' + className} data-off disabled>Sold out</button>
+  if (!need && !v?.ok) return <button type="button" className={'btn ' + className} data-off disabled>No {size} left</button>
+  return <button type="button" className={'btn ' + className} aria-label={`Add ${p.name} to bag`} onClick={() => { if (need) return onAsk(); add(v!, img?.()); setDone(true); clearTimeout(t.current); t.current = window.setTimeout(() => setDone(false), 1400) }}>{done ? 'Added' : 'Add to bag'}</button>
+}
+
+function LookCard({ l, k, go, turned, onTurn }: { l: Look; k: number; go: (k: number) => void; turned: boolean; onTurn: () => void }) {
+  const [ask, setAsk] = useState(0), box = useRef<HTMLDivElement>(null)
+  const ps = l.wears.map(([i, c]) => ({ p: by(i), c })), sized = ps.filter(x => !oneSize(x.p))
   return (
-    <div className="relative">
-      <video ref={v} data-mask src={film} poster={filmStill} muted loop playsInline preload="metadata" width={480} height={856} onPlay={() => setOn(true)} onPause={() => setOn(false)} className="block aspect-[480/856] w-full object-cover" aria-label="A model walks through a garden in the black lace vest" />
-      <button type="button" className="absolute bottom-3 left-3 z-[6] min-h-11 rounded-full bg-white px-5 text-[15px]" onClick={() => { chose.current = !on; if (on) v.current!.pause(); else v.current!.play().catch(() => {}) }}>{on ? 'Pause film' : 'Play film'}</button>
+    <div ref={box}>
+      <ul className="grid gap-4 md:gap-8">{ps.map(({ p, c }) => (
+        <li key={p.id} className="grid grid-cols-[48px_1fr_auto] items-center gap-x-3 md:grid-cols-[72px_1fr] md:gap-x-4">
+          <a href={'#' + p.id} aria-hidden="true" tabIndex={-1} className="md:self-start"><img src={shot(p, c)} alt="" data-p={p.id} width={72} height={96} className="aspect-[3/4] w-12 rounded-[8px] object-cover md:w-18" /></a>
+          <div><h3 className={`big !leading-[1] ${ps.length > 1 ? 'text-[20px] md:text-[clamp(28px,2.7vw,42px)]' : 'text-[clamp(18px,5.6vw,24px)] md:text-[clamp(34px,3.7vw,58px)]'}`}><a href={'#' + p.id} className="hover:underline hover:decoration-2 hover:underline-offset-4">{p.name}</a></h3>
+            <p className="mt-1 md:mt-2 md:text-[18px]"><Price p={p} />{(c || oneSize(p)) && <span className={ps.length > 1 || oneSize(p) ? 'max-md:hidden' : ''}> · {[c, oneSize(p) && 'One size'].filter(Boolean).join(', ')}</span>}</p></div>
+          <div className="md:col-start-2 md:mt-4"><Add p={p} color={c} onAsk={() => setAsk(a => a + 1)} img={() => box.current!.querySelector(`[data-p="${p.id}"]`)} className="max-md:px-4" /></div>
+        </li>))}</ul>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-1 md:mt-9 md:block">
+        {sized.length > 0 && <Sizes label="Your size" ask={ask} gone={s => !sized.some(x => pick(x.p, x.c, s)?.ok)} />}
+        <div className="flex gap-5 md:mt-4">{l.back && <button type="button" className="link" onClick={onTurn}>{turned ? 'See the front' : 'See the back'}</button>}
+          <button type="button" className="link" onClick={() => k < looks.length - 1 ? go(k + 1) : toShop()}>{k < looks.length - 1 ? 'Next look' : 'All pieces'}</button>
+          {k < looks.length - 1 && <button type="button" className="link max-md:hidden" onClick={toShop}>Skip to all pieces</button>}</div>
+      </div>
     </div>
   )
 }
 
-const Tag = ({ p, light }: { p: Product; light?: boolean }) => (
-  <a href={'#' + p.id} className={`group flex items-center gap-4 text-left ${light ? 'text-white' : ''}`}>
-    <img src={p.a} alt="" loading="lazy" width={60} height={80} className="h-20 w-15 shrink-0 object-cover" />
-    <span><span className="block underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-pink">{p.name}</span><Price p={p} light={light} /></span>
-  </a>
-)
-const Price = ({ p, light }: { p: Product; light?: boolean }) => (
-  <span className="block tabular-nums">{money(p.price)}{p.was && <> <s className={light ? 'text-white/75' : 'text-olive'}><span className="sr-only">was </span>{money(p.was)}</s></>}{!p.available && <span className={light ? '' : 'text-olive'}> · Sold out</span>}</span>
-)
-
-const wrapA = [[-.75, .02, -60], [.1, .235, -70], [1.15, .28, -60], [1.45, .36, 50], [.7, .43, 90], [-.25, .47, 70], [-.6, .56, -30], [.1, .64, -80], [1.1, .68, -60], [1.4, .76, 50], [.6, .84, 90], [-.4, .9, 70]]
-const wrapB = wrapA.map(([x, y, z]) => [1 - x, y, z])
-type Look = { img: string; w: number; h: number; alt: string; name: string; line: string; pieces: string[]; flip?: boolean }
-const looks: Look[] = [
-  { img: denim, w: 640, h: 1846, alt: 'Model in the blue denim jacket and wide pants', name: 'The parade', line: 'Rows of domed buttons and a stand collar. Nobody will ask if you are ready.', pieces: ['01'] },
-  { img: trench, w: 579, h: 1716, alt: 'Model in the long brown suede trench coat, belted, over leather pants', name: 'The long way home', line: 'Belted suede over brown leather, for when the air turns and the plans change.', pieces: ['04', '14'], flip: true },
-  { img: lace, w: 546, h: 1753, alt: 'Model in the black lace vest and long black wool skirt', name: 'After eight', line: 'Black lace above, a side slit below. It was fine at lunch too.', pieces: ['05', '16'] },
-]
-function LookRow({ l }: { l: Look }) {
+function LineUp({ bind }: { bind: (go: (k: number) => void) => void }) {
+  const track = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), hits = useRef<HTMLButtonElement[]>([]), eng = useRef<ReturnType<typeof startLineup>>(null)
+  const [look, setLook] = useState(-1), [last, setLast] = useState(0), [turned, setTurned] = useState<number>(-1), { count, setOpen } = useBag()
+  const go = (k: number) => eng.current?.go(k)
+  useEffect(() => {
+    const e = startLineup({ track: track.current!, canvas: canvas.current!, hits: hits.current, cast: looks, onLook: k => { setLook(k); if (k >= 0) setLast(k); else setTurned(t => { if (t >= 0) eng.current?.turn(t, false); return -1 }) } })
+    eng.current = e; bind(e.go); return () => e.stop()
+  }, [])
   return (
-    <article className="relative gutter grid items-center gap-x-10 gap-y-10 py-[7vh] md:min-h-[112svh] md:grid-cols-2">
-      <div className={`flex justify-center ${l.flip ? 'md:order-2' : ''}`}>
-        <img src={l.img} alt={l.alt} width={l.w} height={l.h} data-mask data-ribbon={path(l.flip ? wrapB : wrapA)} data-ribbon-small={path((l.flip ? wrapB : wrapA).map(([x, y, z]) => [.5 + (x - .5) * .92, y, z]))} className="h-[86svh] max-h-[1000px] w-auto max-w-none md:h-[98svh]" />
+    <section ref={track} aria-label="The line-up" className="relative" style={{ height: `${100 + looks.length * 72}svh` }}>
+      <div className="sticky top-0 h-svh overflow-clip">
+        <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 size-full" />
+        {looks.map((l, i) => <button key={i} ref={el => { hits.current[i] = el! }} type="button" className="hit" onClick={() => go(i)} aria-label={`${l.alt}. Go to her look.`}><span aria-hidden="true">{by(l.wears[0][0]).name}</span></button>)}
+        <div className="card gutter absolute inset-x-0 bottom-0 z-[600] pb-[max(14px,env(safe-area-inset-bottom))] md:inset-x-auto md:bottom-auto md:left-0 md:top-1/2 md:w-[39vw] md:-translate-y-1/2 md:pb-0" inert={look < 0}>
+          <LookCard key={last} l={looks[last]} k={last} go={go} turned={turned === last} onTurn={() => { const v = turned !== last; setTurned(v ? last : -1); eng.current!.turn(last, v) }} />
+        </div>
       </div>
-      <div className="relative z-[6]">
-        <h3 className="display text-[clamp(48px,7vw,112px)]">{l.name}</h3>
-        <p className="mt-6 max-w-[34ch] text-[18px]">{l.line}</p>
-        <div className="mt-9 grid justify-items-start gap-5">{l.pieces.map(i => <Tag key={i} p={by(i)} />)}</div>
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[700] [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+        <header className="gutter flex h-[76px] items-center gap-6 md:gap-9">
+          <a href="#main" aria-label="Ayra The Label, home"><img src={logo} alt="" width={255} height={220} className="h-12 w-auto" /></a>
+          <nav aria-label="Main" className="flex gap-5 md:gap-8"><a href="#shop" className="link !no-underline hover:!underline">All pieces</a><a href="#about" className="link !no-underline hover:!underline">About</a></nav>
+          {count === 0 && <button type="button" className="link ml-auto !no-underline hover:!underline" onClick={() => setOpen(true)}>Bag</button>}
+        </header>
+        <div className="gutter">
+          <h1 className="big text-[clamp(60px,19.5vw,150px)] md:whitespace-nowrap md:text-[min(11.8vw,19svh)]">Wear what she’s wearing</h1>
+          <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-2 md:mt-3"><Sizes label="Your size" /><p className="max-md:hidden">Pick it once, then scroll to meet them one by one.</p></div>
+        </div>
       </div>
-    </article>
-  )
-}
-
-const strip: StripItem[] = ([[dButtons, 'Domed buttons, denim tabs', '01'], [dLace, 'Lace with a frog closure', '05'], [dSeam, 'A panel seam, thigh to floor', '00'], [dBack, 'Poplin that ends in lace', '07'], [dSuede, 'Suede on plaid wool', '19'], [dVest, 'Four big buttons on crepe', '09'], [dSatin, 'Satin, gathered at the waist', '17'], [dCoat, 'Navy suede, double-breasted', '02'], [dSheen, 'Satin that follows the step', '18']] as const)
-  .map(([src, title, p]) => ({ src, title, alt: `Close-up of the ${by(p).name}`, href: '#' + by(p).id }))
-const cats = ['Everything', 'Sets', 'Coats and jackets', 'Tops', 'Pants', 'Skirts', 'Blazers', 'Knitwear']
-
-function Shop() {
-  const [cat, setCat] = useState('Everything')
-  const list = products.filter(p => cat === 'Everything' || p.cats.includes(cat) || (cat === 'Pants' && p.id === 'osaka-jorts'))
-  return (
-    <section id="shop" className="relative z-10 gutter bg-white pb-28 pt-20">
-      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3"><h2 className="display text-[clamp(44px,6vw,92px)]">All the pieces</h2><p aria-live="polite" className="pb-2">{list.length} {list.length === 1 ? 'piece' : 'pieces'}</p></div>
-      <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter the clothes">{cats.map(c => <button key={c} type="button" className="chip" aria-pressed={c === cat} onClick={() => setCat(c)}>{c}</button>)}</div>
-      <ul className="mt-10 grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-5 xl:grid-cols-4">
-        {list.map(p => (
-          <li key={p.id}><a href={'#' + p.id} className="piece block">
-            <span className="relative block aspect-[3/4] overflow-hidden bg-blush"><img src={p.a} alt="" loading="lazy" className={`absolute inset-0 size-full object-cover ${p.available ? '' : 'opacity-60'}`} /><img src={p.b} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" /></span>
-            <span className="mt-3 block leading-snug">{p.name}</span><Price p={p} />
-          </a></li>
-        ))}
-      </ul>
     </section>
   )
 }
 
-function Sheet() {
-  const ref = useRef<HTMLDialogElement>(null), [p, setP] = useState<Product | null>(null)
-  useEffect(() => {
-    const read = () => { const q = products.find(x => '#' + x.id === location.hash); if (q) { setP(q); if (!ref.current!.open) ref.current!.showModal(); ref.current!.scrollTop = 0 } else if (ref.current!.open) ref.current!.close() }
-    read(); addEventListener('hashchange', read); return () => removeEventListener('hashchange', read)
-  }, [])
-  useEffect(() => { document.documentElement.style.overflow = p ? 'hidden' : '' }, [p])
-  const shut = () => { setP(null); try { history.replaceState(null, '', location.pathname + location.search) } catch { /* the frame may refuse */ } }
+const cats = ['Everything', 'Sets', 'Coats and jackets', 'Tops', 'Pants', 'Skirts', 'Blazers', 'Knitwear']
+function ShopItem({ p }: { p: Product }) {
+  const { size } = useBag(), img = useRef<HTMLImageElement>(null)
+  const colors = [...new Set(p.variants.filter(v => v.ok).map(v => v.color))], simple = colors.length === 1 && (oneSize(p) || !!size)
   return (
-    <dialog ref={ref} className="sheet" aria-labelledby="sheet-name" onClose={shut} onClick={e => { if (e.target === e.currentTarget) ref.current!.close() }}>
-      {p && <div className="grid min-h-full md:grid-cols-[1fr_1fr]">
-        <div className="grid content-start"><img src={p.a} alt={p.name} className="aspect-[3/4] w-full object-cover" /><img src={p.b} alt="" className="hidden aspect-[3/4] w-full object-cover md:block" /></div>
-        <div className="p-6 md:sticky md:top-0 md:h-fit md:p-9">
-          <button type="button" className="link -ml-1 mb-6 px-1" onClick={() => ref.current!.close()}>Close</button>
-          <h2 id="sheet-name" className="display text-[clamp(32px,3.4vw,44px)]">{p.name}</h2>
-          <div className="mt-3 text-[18px]"><Price p={p} /></div>
-          <p className="mt-6 max-w-[44ch]">{p.about}</p>
-          {p.colors.length > 0 && <p className="mt-6"><b className="font-medium">Colour:</b> {p.colors.join(', ')}</p>}
-          {p.sizes.length > 0 && <div className="mt-5"><p className="font-medium">Sizes</p><ul className="mt-2 flex flex-wrap gap-2">{p.sizes.map(([s, ok]) => <li key={s} className={`flex min-h-11 min-w-11 items-center justify-center rounded-full px-4 shadow-[inset_0_0_0_1px_#d9d5c7] ${ok ? '' : 'text-olive line-through'}`}>{s}{!ok && <span className="sr-only"> sold out</span>}</li>)}</ul></div>}
-          {p.charts.map(c => <table key={c.of} className="mt-7 w-full text-left tabular-nums"><caption className="pb-2 text-left font-medium">{c.of}, in cm</caption><thead><tr className="border-b border-ink">{['Size', ...c.cols].map(h => <th key={h} scope="col" className="py-2 font-normal">{h}</th>)}</tr></thead><tbody>{c.rows.map(r => <tr key={r[0]} className="border-b border-[#e4e1d6]"><th scope="row" className="py-2 font-medium">{r[0]}</th>{r.slice(1).map((n, i) => <td key={i}>{n}</td>)}</tr>)}</tbody></table>)}
-          <Out href={`${store}/products/${p.id}`} className="btn mt-9 w-full">{p.available ? 'Buy it at Ayra' : 'See it at Ayra'}</Out>
-        </div>
-      </div>}
-    </dialog>
+    <li className="flex flex-col">
+      <a href={'#' + p.id} className="piece block grow">
+        <span className="relative block aspect-[3/4] overflow-hidden rounded-[14px] bg-[#f3efec]"><img ref={img} src={p.a} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" /><img src={p.b} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" /></span>
+        <span className="mt-3 block font-[560] leading-snug">{p.name}</span><Price p={p} />
+      </a>
+      <div className="mt-3">{!p.available || simple ? <Add p={p} color={firstColor(p)} onAsk={() => {}} img={() => img.current} className="w-full !px-3" /> : <a href={'#' + p.id} className="btn w-full !px-3" data-off>{colors.length > 1 ? 'Choose colour' : 'Choose size'}</a>}</div>
+    </li>
+  )
+}
+function Shop() {
+  const [cat, setCat] = useState('Everything'), [mine, setMine] = useState(false), { size } = useBag()
+  const fits = (p: Product) => !mine || p.variants.some(v => v.ok && (v.size === 'One size' || !size || v.size === size))
+  const list = products.filter(p => (cat === 'Everything' || p.cats.includes(cat) || (cat === 'Pants' && p.id === 'osaka-jorts')) && fits(p)).sort((a, b) => +b.available - +a.available)
+  return (
+    <section id="shop" className="gutter scroll-mt-0 pb-28 pt-20">
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5"><h2 className="big text-[clamp(56px,8vw,124px)]">All pieces</h2>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3"><Sizes label="Your size" /><label className="flex min-h-11 items-center gap-2.5"><input type="checkbox" checked={mine} onChange={e => setMine(e.target.checked)} className="size-5 accent-ink" />Only what’s in stock</label></div></div>
+      <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Filter the clothes">{cats.map(c => <button key={c} type="button" className="chip" aria-pressed={c === cat} onClick={() => setCat(c)}>{c}</button>)}</div>
+      <p aria-live="polite" className="mt-6 text-soft">{list.length} {list.length === 1 ? 'piece' : 'pieces'}{mine && size ? ` you can buy in ${size} or one size` : ''}</p>
+      <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-5 xl:grid-cols-4">{list.map(p => <ShopItem key={p.id} p={p} />)}</ul>
+    </section>
   )
 }
 
-// The ribbon exactly as it is drawn in the logo, over and under the letters.
-const knot = path(([[690, 44, 60], [765, 28, 60], [850, 57, 60], [928, 116, 60], [985, 200, 60], [997, 268, 50], [968, 358, 10], [900, 420, -40], [805, 445, -60], [715, 428, -60], [645, 378, -20], [570, 292, 40], [508, 208, 70], [452, 151, 70], [402, 124, 70], [353, 140, 60], [343, 192, 40], [368, 268, -30], [425, 345, -60], [500, 432, -20], [548, 488, 60], [600, 555, 60], [645, 625, 30], [674, 692, 10], [662, 742, 0], [622, 755, -20], [570, 730, -40], [492, 637, -60], [420, 537, -60], [342, 466, -60], [232, 436, -10], [135, 458, 60], [58, 528, 60], [20, 618, 10], [30, 700, -60], [84, 778, -30], [165, 827, 40], [255, 852, 60], [345, 846, 60]]).map(([x, y, z]) => [x / 1018, y / 880, z]))
+function useDialog(open: boolean) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => { const d = ref.current!; if (open && !d.open) d.showModal(); if (!open && d.open) d.close(); document.documentElement.style.overflow = document.querySelector('dialog[open]') ? 'hidden' : '' }, [open])
+  return ref
+}
+
+function PanelBody({ p, shut, seeOn }: { p: Product; shut: () => void; seeOn: (k: number) => void }) {
+  const colors = [...new Set(p.variants.map(v => v.color))].filter(Boolean), ok = (c: string) => p.variants.some(v => v.color === c && v.ok)
+  const [color, setColor] = useState(() => firstColor(p)), [ask, setAsk] = useState(0), { count, setOpen } = useBag()
+  const on = looks.findIndex(l => l.wears.some(w => w[0] === p.img))
+  return (
+    <div className="grid min-h-full md:grid-cols-2">
+      <div className="grid content-start"><img src={shot(p, color)} alt={[p.name, color].filter(Boolean).join(', ')} className="aspect-[3/4] w-full object-cover max-md:max-h-[58svh]" /><img src={shot(p, color) === p.a ? p.b : p.a} alt="" className="hidden aspect-[3/4] w-full object-cover md:block" /></div>
+      <div className="p-5 pb-10 md:p-9">
+        <button type="button" className="link mb-5" onClick={shut}>Close</button>
+        <h2 id="panel-name" className="big !leading-[.96] text-[clamp(36px,3.6vw,54px)]">{p.name}</h2>
+        <p className="mt-3 text-[18px]"><Price p={p} /></p>
+        {colors.length > 0 && <div className="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label="Colour"><span className="mr-1 font-[560]">Colour</span>{colors.map(c => <button key={c} type="button" className="chip" aria-pressed={c === color} data-gone={!ok(c) || undefined} onClick={() => setColor(c)}>{c}{!ok(c) && <span className="sr-only"> sold out</span>}</button>)}</div>}
+        <div className="mt-4">{oneSize(p) ? <p><span className="font-[560]">Size</span> One size</p> : <Sizes label="Your size" ask={ask} sizes={[...new Set(p.variants.map(v => v.size))].sort((a, b) => ['XS', 'S', 'M', 'L'].indexOf(a) - ['XS', 'S', 'M', 'L'].indexOf(b))} gone={s => !pick(p, color, s)?.ok} />}</div>
+        <Add key={color} p={p} color={color} onAsk={() => setAsk(a => a + 1)} className="mt-6 w-full" />
+        {count > 0 && <button type="button" className="link mt-2" onClick={() => { shut(); setOpen(true) }}>Go to your bag ({count})</button>}
+        <p className="mt-6 max-w-[46ch]">{p.about}</p>
+        {on >= 0 && <button type="button" className="link mt-3" onClick={() => { shut(); setTimeout(() => seeOn(on), 60) }}>See her wearing it</button>}
+        {p.charts.map(c => <table key={c.of} className="mt-7 w-full text-left tabular-nums"><caption className="pb-2 text-left font-[560]">{c.of}, in cm</caption><thead><tr className="border-b border-ink">{['Size', ...c.cols].map(h => <th key={h} scope="col" className="py-2 font-normal">{h}</th>)}</tr></thead><tbody>{c.rows.map(r => <tr key={r[0]} className="border-b border-line"><th scope="row" className="py-2 font-[560]">{r[0]}</th>{r.slice(1).map((n, i) => <td key={i}>{n}</td>)}</tr>)}</tbody></table>)}
+      </div>
+    </div>
+  )
+}
+function Panel({ seeOn }: { seeOn: (k: number) => void }) {
+  const [p, setP] = useState<Product | null>(null), ref = useDialog(!!p)
+  useEffect(() => { const read = () => { setP(products.find(x => '#' + x.id === location.hash) ?? null); ref.current!.scrollTop = 0 }; read(); addEventListener('hashchange', read); return () => removeEventListener('hashchange', read) }, [])
+  const shut = () => { setP(null); try { if (products.some(x => '#' + x.id === location.hash)) history.replaceState(null, '', location.pathname + location.search) } catch { /* the frame may refuse */ } }
+  return <dialog ref={ref} className="sheet w-[min(100vw,980px)]" aria-labelledby="panel-name" onClose={shut} onClick={e => { if (e.target === e.currentTarget) shut() }}>{p && <PanelBody key={p.id} p={p} shut={shut} seeOn={seeOn} />}</dialog>
+}
+
+function BagPanel() {
+  const { open, setOpen, lines, setQty, total, checkout, count } = useBag(), ref = useDialog(open), shut = () => setOpen(false)
+  return (
+    <dialog ref={ref} className="sheet w-[min(100vw,460px)]" aria-labelledby="bag-name" onClose={shut} onClick={e => { if (e.target === e.currentTarget) shut() }}>
+      <div className="flex min-h-full flex-col p-5 md:p-8">
+        <div className="flex items-center justify-between"><h2 id="bag-name" className="big text-[46px]">Your bag</h2><button type="button" className="link" onClick={shut}>Close</button></div>
+        {!lines.length ? <div className="mt-8"><p>Nothing in it yet.</p><button type="button" className="btn mt-5" onClick={() => { shut(); setTimeout(toShop, 60) }}>See all pieces</button></div> : <>
+          <ul className="mt-6 grid gap-6">{lines.map(({ p, v, qty }) => (
+            <li key={v.id} className="grid grid-cols-[84px_1fr] gap-4"><img src={shot(p, v.color)} alt="" className="aspect-[3/4] w-full rounded-[10px] object-cover" />
+              <div className="flex flex-col"><p className="font-[560] leading-snug">{p.name}</p><p className="text-soft">{[v.size, v.color].filter(Boolean).join(', ')}</p>
+                <div className="mt-auto flex items-center justify-between"><span className="flex items-center"><button type="button" className="chip !min-w-11 !px-0" aria-label={`${qty === 1 ? 'Remove' : 'One less'} ${p.name}`} onClick={() => setQty(v.id, qty - 1)}>−</button><span className="w-9 text-center tabular-nums" aria-label={`Quantity ${qty}`}>{qty}</span><button type="button" className="chip !min-w-11 !px-0" aria-label={`One more ${p.name}`} onClick={() => setQty(v.id, qty + 1)}>+</button></span><span className="tabular-nums">{money(p.price * qty)}</span></div></div></li>))}</ul>
+          <div className="sticky bottom-0 -mx-5 mt-auto bg-white px-5 pb-1 pt-6 md:-mx-8 md:px-8"><p className="flex justify-between border-t border-line pt-4 text-[20px] font-[620]"><span>Total</span><span className="tabular-nums">{money(total)}</span></p><p className="mt-1 text-[15px] text-soft">Delivery is worked out at checkout.</p>
+            <Out href={checkout} className="btn mt-4 w-full">Check out {count} {count === 1 ? 'piece' : 'pieces'} at Ayra</Out></div></>}
+      </div>
+    </dialog>
+  )
+}
+// Only here once there is something in the bag. The header itself never follows the page.
+function BagButton() {
+  const { count, total, setOpen, said } = useBag()
+  return <><p role="status" className="sr-only">{said}</p>{count > 0 && <button type="button" data-bag className="btn fixed right-[max(12px,3vw)] top-3.5 z-50 !min-h-12 !px-5 tabular-nums" onClick={() => setOpen(true)}>Bag {count}<span className="max-md:hidden">&nbsp;· {money(total)}</span></button>}</>
+}
+
+function Film() {
+  const v = useRef<HTMLVideoElement>(null), chose = useRef<boolean | null>(null), [on, setOn] = useState(false)
+  useEffect(() => { const el = v.current!, still = matchMedia('(prefers-reduced-motion: reduce)').matches, io = new IntersectionObserver(([e]) => { if (e.isIntersecting && (chose.current ?? !still)) el.play().catch(() => {}); else el.pause() }, { threshold: .2 }); io.observe(el); return () => io.disconnect() }, [])
+  return <div className="relative"><video ref={v} src={film} poster={filmStill} muted loop playsInline preload="metadata" width={480} height={856} onPlay={() => setOn(true)} onPause={() => setOn(false)} className="block aspect-[4/5] w-full rounded-[18px] object-cover" aria-label="A model walks through a garden in the black lace vest" /><button type="button" className="btn absolute bottom-3 left-3 !min-h-11 !bg-white !text-ink" onClick={() => { chose.current = !on; if (on) v.current!.pause(); else v.current!.play().catch(() => {}) }}>{on ? 'Pause film' : 'Play film'}</button></div>
+}
+
+const strip: StripItem[] = ([[dButtons, 'Domed buttons, denim tabs', '01'], [dLace, 'Lace with a frog closure', '05'], [dSeam, 'A panel seam, thigh to floor', '00'], [dBack, 'Poplin that ends in lace', '07'], [dSuede, 'Suede on plaid wool', '19'], [dVest, 'Four big buttons on crepe', '09'], [dSatin, 'Satin, gathered at the waist', '17'], [dCoat, 'Navy suede, double-breasted', '02'], [dSheen, 'Satin that follows the step', '18']] as const)
+  .map(([src, title, p]) => ({ src, title, alt: `Close-up of the ${by(p).name}`, href: '#' + by(p).id }))
 
 export function App() {
-  const host = useRef<HTMLDivElement>(null)
-  useEffect(() => startRibbon(host.current!), [])
+  const go = useRef<(k: number) => void>(() => {})
   return (
-    <>
-      <a href="#main" className="sr-only z-50 bg-white p-3 focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to the content</a>
-      <header className="sticky top-0 z-20 bg-white">
-        <div className="gutter flex h-[72px] items-center justify-between gap-5">
-          <a href="#main" aria-label="Ayra The Label, top of the page" className="shrink-0"><img src={logo} alt="" width={255} height={220} className="h-13 w-auto" /></a>
-          <nav aria-label="Main" className="flex items-center gap-5 md:gap-9"><a className="link !no-underline hover:!underline" href="#looks">Looks</a><a className="link !no-underline hover:!underline" href="#shop">Shop</a><Out href={store} className="link !no-underline hover:!underline max-[420px]:!hidden">Visit the store</Out></nav>
-        </div>
-      </header>
-      <main id="main" className="relative">
-        <section className="relative overflow-x-clip md:h-[calc(100svh-72px)] md:min-h-[620px] md:max-h-[1080px]">
-          <div className="gutter relative z-[1] pt-[4vh] md:absolute md:inset-0 md:pt-[7vh]">
-            <h1 className="display text-[clamp(68px,13.2vw,228px)] !leading-[.86]">The art of<br />being you</h1>
-          </div>
-          <div className="gutter relative z-[6] mt-6 md:absolute md:bottom-[7vh] md:left-0 md:mt-0">
-            <p className="max-w-[25ch] text-[19px] leading-snug">Clothes that move with you from day to night.</p>
-            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2"><a href="#shop" className="btn">Shop the pieces</a><a href={'#' + by('03').id} className="link">The skirt in the photo</a></div>
-          </div>
-          <img src={hero} alt="Model turning in a brown wool skirt and suede coat, one arm out, holding the end of a pink ribbon" width={1016} height={1840} data-mask
-            data-ribbon={path([[1.75, -.12, -60], [1.35, .1, -80], [.95, .27, -90], [.55, .36, -90], [.2, .4, -50], [.05, .408, 50], [-.12, .47, 75], [-.17, .59, 70], [.08, .68, 85], [.55, .66, 90], [.98, .7, 60], [1.18, .8, -40], [.95, .89, -80], [.45, .93, -80], [.02, .985, -40]])}
-            className="relative z-[2] mx-auto mt-4 h-auto w-[82vw] max-w-[440px] translate-x-[4vw] md:absolute md:bottom-0 md:right-[7vw] md:m-0 md:h-[96%] md:w-auto md:max-w-none md:translate-x-0" />
-        </section>
-
-        <section id="about" className="relative gutter grid gap-x-[7vw] gap-y-14 pb-32 pt-[20vh] md:grid-cols-[1.55fr_1fr]">
-          <div className="relative z-[6]">
-            <h2 className="sr-only">About Ayra The Label</h2>
-            <Say text="Ayra was born from the lived experience of women balancing multiple roles each day. Chic, simple, made to move from busy mornings to spontaneous evenings, and to celebrate women who lead with quiet confidence." />
-          </div>
-          <div className="mx-auto w-full max-w-[400px] md:mt-[16vh]" data-ribbon={path([[-.2, -.16, 0], [-.15, .01, -40], [.4, .12, -90], [1.2, .22, -30], [1.1, .42, 70], [.5, .52, 90], [-.2, .62, 60], [-.4, .78, -40], [.3, .88, -90], [1.1, .96, -40], [.9, 1.16, 0], [.3, 1.36, 0]])} data-ribbon-small={path([[-.2, -.1, 30], [.5, .1, -90], [1.1, .2, -30], [1.04, .42, 70], [.5, .52, 90], [-.05, .62, 60], [-.06, .78, -40], [.4, .88, -90], [1.05, .96, -40], [.9, 1.12, 0], [.3, 1.4, 0]])}><Film /></div>
-        </section>
-
-        <SlatShutter label="From busy mornings to spontaneous evenings"
-          cover={{ src: morning, at: '60% 35%', alt: 'Model in the striped linen vest leaning on her hand in a sunny garden', title: ['From busy', 'mornings'], link: <Tag light p={by('08')} /> }}
-          reveal={{ src: evening, at: '50% 6%', alt: 'Model in the black lace vest and gold bangles against a grey wall', title: ['to spontaneous', 'evenings'], link: <Tag light p={by('05')} /> }} />
-
-        <section id="looks" className="relative overflow-x-clip pt-10"><h2 className="sr-only">Looks</h2>{looks.map(l => <LookRow key={l.name} l={l} />)}</section>
-
-        <section className="relative z-10 bg-white pt-16">
-          <div className="gutter mb-10 flex flex-wrap items-end justify-between gap-6"><h2 className="display text-[clamp(44px,6vw,92px)]">Look closer</h2><p className="max-w-[36ch] pb-2">Buttons, lace, seams. Drag the row, or pick a detail to see the whole piece.</p></div>
-          <LeanStrip items={strip} />
-        </section>
-
+    <BagProvider>
+      <a href="#shop" className="sr-only z-[900] bg-white p-3 focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to all pieces</a>
+      <main id="main">
+        <LineUp bind={f => { go.current = f }} />
         <Shop />
-
-        <section className="relative gutter overflow-x-clip pb-[16vh] pt-[8vh] text-center">
-          <img id="knot" src={letters} alt="The Ayra monogram, tied with a pink ribbon" width={1018} height={880} data-mask data-ribbon-new="whole" data-ribbon={knot} className="mx-auto h-auto w-[min(78vw,78svh)]" />
-          <h2 className="display mt-[9vh] text-[clamp(40px,5.4vw,84px)]">Tie it your way</h2>
-          <Out href={`${store}/collections/all`} className="btn mt-8">Shop at Ayra</Out>
+        <section className="pb-24"><h2 className="big gutter mb-8 text-[clamp(44px,5.4vw,84px)]">Up close</h2><LeanStrip items={strip} /></section>
+        <section id="about" className="gutter grid items-center gap-x-[6vw] gap-y-10 bg-pink py-[12vh] md:grid-cols-[1.5fr_1fr]">
+          <div><h2 className="big text-[clamp(44px,6.4vw,104px)]">From busy mornings to spontaneous evenings</h2><p className="mt-7 max-w-[48ch] text-[18px]">Ayra was born from the lived experience of women balancing multiple roles each day. Chic, simple pieces, made to celebrate women who lead with quiet confidence.</p></div>
+          <Film />
         </section>
       </main>
-      <footer className="relative z-10 gutter bg-ink pb-10 pt-16 text-white">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
-          <div><h2 className="display text-[36px]">Before you buy</h2><p className="mt-4 max-w-[46ch]">Open the parcel while the courier is with you. Exchanges and refunds are asked for within 24 hours, with the piece unworn and its tags on.</p></div>
-          <ul>{[['Refund policy', '/policies/refund-policy'], ['Privacy policy', '/policies/privacy-policy'], ['Contact', '/pages/contact']].map(([t, u]) => <li key={t}><Out href={store + u} className="link">{t}</Out></li>)}</ul>
-          <ul><li><a className="link" href="#looks">Looks</a></li><li><a className="link" href="#shop">Shop</a></li><li><Out href={store} className="link">Visit the store</Out></li></ul>
+      <footer className="gutter bg-ink pb-10 pt-16 text-white">
+        <div className="grid gap-10 md:grid-cols-[1.6fr_1fr]">
+          <div><h2 className="big text-[40px]">Before you buy</h2><p className="mt-4 max-w-[50ch]">Open the parcel while the courier is with you. Exchanges and refunds are asked for within 24 hours, with the piece unworn and its tags on.</p></div>
+          <ul>{[['Refund policy', '/policies/refund-policy'], ['Privacy policy', '/policies/privacy-policy'], ['Contact', '/pages/contact'], ['Ayra’s own store', '']].map(([t, u]) => <li key={t}><Out href={store + u} className="link">{t}</Out></li>)}</ul>
         </div>
-        <p className="mt-14 border-t border-white/25 pt-6 text-[15px]">Unofficial concept by BRYT WORKS. This is not Ayra The Label’s store. The name, logo, photos and film belong to Ayra The Label. Prices and stock were read from its store on 29 December 2026.</p>
+        <p className="mt-14 max-w-[90ch] border-t border-white/25 pt-6 text-[15px]">Unofficial concept by BRYT WORKS. This is not Ayra The Label’s store, but its checkout button opens the real one. The name, logo, photos and film belong to Ayra The Label. Prices and stock were read from its store on 29 December 2026.</p>
       </footer>
-      <Sheet />
-      <div ref={host} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[5] overflow-hidden" />
-    </>
+      <Panel seeOn={k => go.current(k)} /><BagPanel /><BagButton />
+    </BagProvider>
   )
 }

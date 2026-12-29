@@ -31,6 +31,80 @@
   "available": false,
   "cats": [
    "Pants"
+  ],
+  "variants": [
+   {
+    "id": 68861754409187,
+    "size": "XS",
+    "color": "Beige",
+    "ok": false
+   },
+   {
+    "id": 68861754441955,
+    "size": "XS",
+    "color": "Black",
+    "ok": false
+   },
+   {
+    "id": 68861754474723,
+    "size": "XS",
+    "color": "Brown",
+    "ok": false
+   },
+   {
+    "id": 67846549405923,
+    "size": "S",
+    "color": "Beige",
+    "ok": false
+   },
+   {
+    "id": 68861670031587,
+    "size": "S",
+    "color": "Black",
+    "ok": false
+   },
+   {
+    "id": 68861670064355,
+    "size": "S",
+    "color": "Brown",
+    "ok": false
+   },
+   {
+    "id": 67846549438691,
+    "size": "M",
+    "color": "Beige",
+    "ok": false
+   },
+   {
+    "id": 68861670097123,
+    "size": "M",
+    "color": "Black",
+    "ok": false
+   },
+   {
+    "id": 68861670129891,
+    "size": "M",
+    "color": "Brown",
+    "ok": false
+   },
+   {
+    "id": 67846549471459,
+    "size": "L",
+    "color": "Beige",
+    "ok": false
+   },
+   {
+    "id": 68861670162659,
+    "size": "L",
+    "color": "Black",
+    "ok": false
+   },
+   {
+    "id": 68861670195427,
+    "size": "L",
+    "color": "Brown",
+    "ok": false
+   }
   ]
  },
  {
@@ -57,6 +131,26 @@
   "available": true,
   "cats": [
    "Sets"
+  ],
+  "variants": [
+   {
+    "id": 67846446711011,
+    "size": "S",
+    "color": "",
+    "ok": true
+   },
+   {
+    "id": 67846446743779,
+    "size": "M",
+    "color": "",
+    "ok": true
+   },
+   {
+    "id": 67846446776547,
+    "size": "L",
+    "color": "",
+    "ok": true
+   }
   ]
  },
  {
@@ -77,6 +171,14 @@
   "available": false,
   "cats": [
    "Coats and jackets"
+  ],
+  "variants": [
+   {
+    "id": 47783893565667,
+    "size": "One size",
+    "color": "Navy",
+    "ok": false
+   }
   ]
  },
  {
@@ -105,6 +207,26 @@
   "available": true,
   "cats": [
    "Skirts"
+  ],
+  "variants": [
+   {
+    "id": 47784019820771,
+    "size": "S",
+    "color": "Brown",
+    "ok": true
+   },
+   {
+    "id": 47784019853539,
+    "size": "M",
+    "color": "Brown",
+    "ok": true
+   },
+   {
+    "id": 47784019886307,
+    "size": "L",
+    "color": "Brown",
+    "ok": true
+   }
   ]
  },
  {
@@ -125,6 +247,14 @@
   "available": true,
   "cats": [
    "Coats and jackets"
+  ],
+  "variants": [
+   {
+    "id": 47784007106787,
+    "size": "One size",
+    "color": "Brown",
+    "ok": true
+   }
   ]
  },
  {
@@ -154,6 +284,44 @@
   "available": true,
   "cats": [
    "Tops"
+  ],
+  "variants": [
+   {
+    "id": 49514763878627,
+    "size": "S",
+    "color": "White",
+    "ok": true
+   },
+   {
+    "id": 49514766106851,
+    "size": "S",
+    "color": "Black",
+    "ok": true
+   },
+   {
+    "id": 49514763911395,
+    "size": "M",
+    "color": "White",
+    "ok": true
+   },
+   {
+    "id": 49514766139619,
+    "size": "M",
+    "color": "Black",
+    "ok": true
+   },
+   {
+    "id": 49514763944163,
+    "size": "L",
+    "color": "White",
+    "ok": true
+   },
+   {
+    "id": 49514766172387,
+    "size": "L",
+    "color": "Black",
+    "ok": true
+   }
   ]
  },
  {
@@ -178,7 +346,27 @@
   ],
   "colors": [],
   "available": true,
-  "cats": []
+  "cats": [],
+  "variants": [
+   {
+    "id": 49448175698147,
+    "size": "L",
+    "color": "",
+    "ok": true
+   },
+   {
+    "id": 49448175730915,
+    "size": "M",
+    "color": "",
+    "ok": true
+   },
+   {
+    "id": 49448175763683,
+    "size": "S",
+    "color": "",
+    "ok": true
+   }
+  ]
  },
  {
   "id": "poplin-shirt-with-lace-back",
@@ -204,6 +392,26 @@
   "available": true,
   "cats": [
    "Tops"
+  ],
+  "variants": [
+   {
+    "id": 49448169668835,
+    "size": "S",
+    "color": "",
+    "ok": true
+   },
+   {
+    "id": 49448169701603,
+    "size": "M",
+    "color": "",
+    "ok": true
+   },
+   {
+    "id": 49448169734371,
+    "size": "L",
+    "color": "",
+    "ok": true
+   }
   ]
  },
  {
@@ -231,6 +439,26 @@
   "cats": [
    "Tops",
    "Sets"
+  ],
+  "variants": [
+   {
+    "id": 49448153448675,
+    "size": "S",
+    "color": "",
+    "ok": true
+   },
+   {
+    "id": 49448153481443,
+    "size": "M",
+    "color": "",
+    "ok": true
+   },
+   {
+    "id": 49448153514211,
+    "size": "L",
+    "color": "",
+    "ok": true
+   }
   ]
  },
  {
@@ -260,6 +488,44 @@
   "available": true,
   "cats": [
    "Sets"
+  ],
+  "variants": [
+   {
+    "id": 49448146239715,
+    "size": "S",
+    "color": "Brown",
+    "ok": true
+   },
+   {
+    "id": 49514766565603,
+    "size": "S",
+    "color": "Beige",
+    "ok": true
+   },
+   {
+    "id": 49448146272483,
+    "size": "M",
+    "color": "Brown",
+    "ok": true
+   },
+   {
+    "id": 49514766598371,
+    "size": "M",
+    "color": "Beige",
+    "ok": true
+   },
+   {
+    "id": 49448146305251,
+    "size": "L",
+    "color": "Brown",
+    "ok": true
+   },
+   {
+    "id": 49514766631139,
+    "size": "L",
+    "color": "Beige",
+    "ok": true
+   }
   ]
  },
  {
@@ -286,6 +552,26 @@
   "available": true,
   "cats": [
    "Sets"
+  ],
+  "variants": [
+   {
+    "id": 49448198242531,
+    "size": "L",
+    "color": "",
+    "ok": true
+   },
+   {
+    "id": 49448198275299,
+    "size": "M",
+    "color": "",
+    "ok": true
+   },
+   {
+    "id": 49448198308067,
+    "size": "S",
+    "color": "",
+    "ok": true
+   }
   ]
  },
  {
@@ -299,6 +585,14 @@
   "available": true,
   "cats": [
    "Sets"
+  ],
+  "variants": [
+   {
+    "id": 49090536866019,
+    "size": "One size",
+    "color": "",
+    "ok": true
+   }
   ]
  },
  {
@@ -327,6 +621,26 @@
   "available": true,
   "cats": [
    "Blazers"
+  ],
+  "variants": [
+   {
+    "id": 47890059526371,
+    "size": "S",
+    "color": "Brown",
+    "ok": true
+   },
+   {
+    "id": 47890059559139,
+    "size": "M",
+    "color": "Brown",
+    "ok": false
+   },
+   {
+    "id": 47890059591907,
+    "size": "L",
+    "color": "Brown",
+    "ok": false
+   }
   ]
  },
  {
@@ -350,6 +664,32 @@
   "available": true,
   "cats": [
    "Knitwear"
+  ],
+  "variants": [
+   {
+    "id": 47890048090339,
+    "size": "One size",
+    "color": "Gray",
+    "ok": false
+   },
+   {
+    "id": 47890048123107,
+    "size": "One size",
+    "color": "Navy",
+    "ok": false
+   },
+   {
+    "id": 47890048155875,
+    "size": "One size",
+    "color": "Black",
+    "ok": false
+   },
+   {
+    "id": 47890048188643,
+    "size": "One size",
+    "color": "Brown",
+    "ok": true
+   }
   ]
  },
  {
@@ -379,6 +719,44 @@
   "available": true,
   "cats": [
    "Pants"
+  ],
+  "variants": [
+   {
+    "id": 47890029936867,
+    "size": "S",
+    "color": "Brown",
+    "ok": true
+   },
+   {
+    "id": 47890029969635,
+    "size": "M",
+    "color": "Brown",
+    "ok": true
+   },
+   {
+    "id": 47890030002403,
+    "size": "L",
+    "color": "Brown",
+    "ok": true
+   },
+   {
+    "id": 47890030035171,
+    "size": "S",
+    "color": "Black",
+    "ok": true
+   },
+   {
+    "id": 47890030067939,
+    "size": "M",
+    "color": "Black",
+    "ok": true
+   },
+   {
+    "id": 47890030100707,
+    "size": "L",
+    "color": "Black",
+    "ok": true
+   }
   ]
  },
  {
@@ -403,6 +781,20 @@
   "available": true,
   "cats": [
    "Skirts"
+  ],
+  "variants": [
+   {
+    "id": 47889985667299,
+    "size": "S",
+    "color": "Gray",
+    "ok": false
+   },
+   {
+    "id": 69109830189283,
+    "size": "L",
+    "color": "Gray",
+    "ok": true
+   }
   ]
  },
  {
@@ -431,6 +823,26 @@
   "available": true,
   "cats": [
    "Skirts"
+  ],
+  "variants": [
+   {
+    "id": 47889945100515,
+    "size": "S",
+    "color": "Black",
+    "ok": true
+   },
+   {
+    "id": 47889945133283,
+    "size": "M",
+    "color": "Black",
+    "ok": true
+   },
+   {
+    "id": 47889945166051,
+    "size": "L",
+    "color": "Black",
+    "ok": true
+   }
   ]
  },
  {
@@ -452,6 +864,20 @@
   "available": true,
   "cats": [
    "Coats and jackets"
+  ],
+  "variants": [
+   {
+    "id": 47889937924323,
+    "size": "One size",
+    "color": "Brown",
+    "ok": false
+   },
+   {
+    "id": 47889958273251,
+    "size": "One size",
+    "color": "Black",
+    "ok": true
+   }
   ]
  },
  {
@@ -481,6 +907,44 @@
   "available": true,
   "cats": [
    "Pants"
+  ],
+  "variants": [
+   {
+    "id": 47882597662947,
+    "size": "S",
+    "color": "Brown",
+    "ok": true
+   },
+   {
+    "id": 47882597695715,
+    "size": "M",
+    "color": "Brown",
+    "ok": true
+   },
+   {
+    "id": 47882597728483,
+    "size": "L",
+    "color": "Brown",
+    "ok": true
+   },
+   {
+    "id": 47890010734819,
+    "size": "S",
+    "color": "Black",
+    "ok": true
+   },
+   {
+    "id": 47890010767587,
+    "size": "M",
+    "color": "Black",
+    "ok": true
+   },
+   {
+    "id": 47890010800355,
+    "size": "L",
+    "color": "Black",
+    "ok": true
+   }
   ]
  },
  {
@@ -502,6 +966,20 @@
   "available": true,
   "cats": [
    "Coats and jackets"
+  ],
+  "variants": [
+   {
+    "id": 47875581214947,
+    "size": "One size",
+    "color": "Navy",
+    "ok": false
+   },
+   {
+    "id": 47889999003875,
+    "size": "One size",
+    "color": "Brown",
+    "ok": true
+   }
   ]
  }
 ]

@@ -1,6 +1,9 @@
 # Ayra The Label, unofficial concept by BRYT WORKS
 `npm install`, then `npm run dev` to work on it or `npm run build` for the single-file site in `dist/index.html`.
-- `src/ribbon.ts`: the 3D ribbon. Its route is set by `data-ribbon` on elements in `src/App.tsx`.
-- `src/components/ui/`: two components adapted from 21st.dev (Slat Shutter Hero, Lean Strip).
-- `src/products.json`: products, prices and stock read from the store on 29 December 2026.
+- `src/lineup.ts`: the line-up. Scroll moves the women from the group shot to the front of the queue.
+- `src/data.ts`: who stands in the line, what she wears and the colour behind her (`looks`).
+- `src/bag.tsx`: the bag and the shopper's size. Checkout opens Ayra's own store with the pieces filled in.
+- `src/components/ui/lean-strip.tsx`: adapted from Lean Strip on 21st.dev.
+- `src/products.json`: products, prices, stock and variant numbers read from the store on 29 December 2026.
+The header must never follow the page while scrolling.
 Name, logo, photos and film belong to Ayra The Label.
